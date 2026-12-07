@@ -133,20 +133,29 @@ int main(int argc, char* argv[])
 
     x = Clamp(x, 10 - max_scroll_x, 10);
     y = Clamp(y, 10 - max_scroll_y, 10);
+
+    // NOTE: Do we really need to take the floor since y and FONT_SIZE is always an integer.
+    std::size_t first_visible_line_index {
+      static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)))
+    };
+
+    std::size_t last_visible_line_index {
+      static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1))
+    };
   
     // 4. Render
     BeginDrawing();
       ClearBackground(BLACK);
 
-      float line_y { y };
-      for (const auto& line : buffer.lines_of_text)
+      float line_y { y + first_visible_line_index * (FONT_SIZE + 2) };
+      for (size_t i = first_visible_line_index; i < last_visible_line_index && i < buffer.lines_of_text.size(); i++)
       {
+        const std::string& line = buffer.lines_of_text[i];
         DrawTextEx(custom_font, line.c_str(), Vector2 { x, line_y }, FONT_SIZE, LETTER_SPACING, WHITE);
         line_y += FONT_SIZE + 2;
       }
 
-      float cursor_y { y };
-      cursor.drawCursor(x, cursor_y);
+      cursor.drawCursor(x, y);
     EndDrawing();
   }
 
