@@ -21,6 +21,8 @@ public:
   void moveCursorDown(const Buffer& buffer);
   void moveCursorToLineStart();
 
+  void setCursorPositionMouse(float mouse_x, float mouse_y, float x, float y, const Buffer& buffer);
+
   std::size_t getLineIndex();
   std::size_t getColumnIndex();
 };

@@ -9,7 +9,7 @@
 #include "buffer.h"
 
 void Cursor::drawCursor(float x, float y)
-{  
+{
   float cursor_x { x + this->column_index * STEP_WIDTH };
   float cursor_y { y + this->line_index * (FONT_SIZE + 2) };
   DrawRectangle(cursor_x, cursor_y, 2, FONT_SIZE, WHITE);
@@ -69,6 +69,19 @@ void Cursor::moveCursorDown(const Buffer& buffer)
 void Cursor::moveCursorToLineStart()
 {
   this->column_index = 0;
+}
+
+void Cursor::setCursorPositionMouse(
+    float mouse_x, 
+    float mouse_y, 
+    float x, 
+    float y,
+    const Buffer& buffer)
+{
+  this->line_index = static_cast<std::size_t>(std::max(0.0f, std::floor(mouse_y - y) / (FONT_SIZE + 2)));
+  this->line_index = std::min(this->line_index, buffer.lines_of_text.size() - 1);
+  this->column_index = static_cast<std::size_t>(std::max(0.0f, std::floor(mouse_x - x) / STEP_WIDTH));
+  this->column_index = std::min(this->column_index, buffer.lines_of_text[this->line_index].size());
 }
 
 std::size_t Cursor::getLineIndex()

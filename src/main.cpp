@@ -104,6 +104,12 @@ int main(int argc, char* argv[])
       scrollIfCursorOutOfBounds(cursor, x, y);
     }
 
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+    {
+      Vector2 mouse_position = GetMousePosition();
+      cursor.setCursorPositionMouse(mouse_position.x, mouse_position.y, x, y, buffer);
+    }
+
     // 2. Measure Text Dimensions.
     float max_line_width { 0.0f };
     for (const auto& line : buffer.lines_of_text)
@@ -134,7 +140,7 @@ int main(int argc, char* argv[])
     x = Clamp(x, 10 - max_scroll_x, 10);
     y = Clamp(y, 10 - max_scroll_y, 10);
 
-    // NOTE: Do we really need to take the floor since y and FONT_SIZE is always an integer.
+    // NOTE FUTURE WORK: Do we really need to take the floor since y and FONT_SIZE is always an integer.
     std::size_t first_visible_line_index {
       static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)))
     };
@@ -166,6 +172,8 @@ int main(int argc, char* argv[])
 
 void scrollIfCursorOutOfBounds(Cursor& cursor, float& x, float& y)
 {
+  // NOTE FUTURE WORK: Can we track the cursor position and index in the object itself
+  // instead of recalculating it again and again?
   float cursor_y { static_cast<float>(y + cursor.getLineIndex() * (FONT_SIZE + 2)) };
   float cursor_x { static_cast<float>(x + cursor.getColumnIndex() * STEP_WIDTH) };
 
