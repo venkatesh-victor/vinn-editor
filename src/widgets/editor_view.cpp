@@ -17,10 +17,19 @@ void EditorView::handleInput()
 
 void EditorView::update()
 {
-  float max_line_width { 0.0f };
-  for (const auto& line : buffer.lines_of_text)
+  this->first_visible_line_index = 
+    static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)));
+  this->last_visible_line_index =
+    static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1));
+
+  float max_line_width {};
+  for (
+    std::size_t i { this->first_visible_line_index };
+    i < this->last_visible_line_index && i < this->buffer.lines_of_text.size(); 
+    i++
+  )
   {
-    float line_width = line.size() * STEP_WIDTH;
+    float line_width = this->buffer.lines_of_text[i].size() * STEP_WIDTH;
     max_line_width = std::max(line_width, max_line_width);
   }
 
@@ -158,15 +167,12 @@ void EditorView::scrollIfCursorOutOfBounds()
 
 void EditorView::renderText()
 {
-  std::size_t first_visible_line_index { 
-    static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)))
-  };
-  std::size_t last_visible_line_index {
-    static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1))
-  };
-
   float line_y { this->y + first_visible_line_index * (FONT_SIZE + 2) };
-  for (size_t i { first_visible_line_index }; i < last_visible_line_index && i < this->buffer.lines_of_text.size(); i++)
+  for (
+    size_t i { this->first_visible_line_index };
+    i < last_visible_line_index && i < this->buffer.lines_of_text.size();
+    i++
+  )
   {
     const std::string& line = this->buffer.lines_of_text[i];
     DrawTextEx(this->font, line.c_str(), Vector2 { x, line_y }, FONT_SIZE, LETTER_SPACING, WHITE);

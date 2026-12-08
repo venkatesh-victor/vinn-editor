@@ -23,6 +23,9 @@ private:
   float x { 10 };
   float y { 10 };
 
+  std::size_t first_visible_line_index;
+  std::size_t last_visible_line_index;
+
   void handleCoreTyping();
   void handleArrowKeys();
   void handleMouseClick();
