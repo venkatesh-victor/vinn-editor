@@ -10,74 +10,9 @@ EditorView::EditorView(const char* file_name, Font font)
 
 void EditorView::handleInput()
 {
-  int key { GetCharPressed() };
-
-  while (key > 0)
-  {
-    if (key >= 32 && key < 126)
-    {
-      this->buffer.insertChar(
-          this->cursor.getLineIndex(),
-          this->cursor.getColumnIndex(),
-          static_cast<char>(key)
-      );
-      this->cursor.moveCursorRight(this->buffer);
-      this->scrollIfCursorOutOfBounds();
-    }
-  }
-
-  if (IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT)) 
-  {
-    cursor.moveCursorRight(buffer);
-    this->scrollIfCursorOutOfBounds();
-  }
-  else if (IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) 
-  {
-    cursor.moveCursorLeft(buffer);
-    this->scrollIfCursorOutOfBounds();
-  }
-  else if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP)) 
-  {
-    cursor.moveCursorUp(buffer);
-    this->scrollIfCursorOutOfBounds();
-  }
-  else if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))
-  {
-    cursor.moveCursorDown(buffer);
-    this->scrollIfCursorOutOfBounds();
-  }
-  else if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE))
-  {
-    std::size_t line_index { cursor.getLineIndex() };
-    std::size_t column_index { cursor.getColumnIndex() };
-
-    if (column_index > 0)
-    {
-      buffer.deleteChar(line_index, column_index);
-      cursor.moveCursorLeft(buffer);
-    }
-    else if (line_index > 0)
-    {
-      cursor.moveCursorLeft(buffer);
-      buffer.joinLines(line_index);
-    }
-
-    this->scrollIfCursorOutOfBounds();
-  }
-  else if (IsKeyPressed(KEY_ENTER) || IsKeyPressedRepeat(KEY_ENTER))
-  {
-    buffer.insertNewline(cursor.getLineIndex(), cursor.getColumnIndex());
-    cursor.moveCursorDown(buffer);
-    cursor.moveCursorToLineStart();
-    this->scrollIfCursorOutOfBounds();
-
-  }
-
-  if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
-  {
-    Vector2 mouse_position = GetMousePosition();
-    cursor.setCursorPositionMouse(mouse_position.x, mouse_position.y, x, y, buffer);
-  }
+  this->handleCoreTyping();
+  this->handleArrowKeys();
+  this->handleMouseClick();
 }
 
 void EditorView::update()
@@ -117,6 +52,87 @@ void EditorView::draw()
   this->cursor.draw(this->x, this->y);
 }
 
+void EditorView::handleCoreTyping()
+{
+  int key { GetCharPressed() };
+
+  while (key > 0)
+  {
+    if (key >= 32 && key < 126)
+    {
+      this->buffer.insertChar(
+          this->cursor.getLineIndex(),
+          this->cursor.getColumnIndex(),
+          static_cast<char>(key)
+      );
+      this->cursor.moveCursorRight(this->buffer);
+      this->scrollIfCursorOutOfBounds();
+    }
+
+    key = GetCharPressed();
+  }
+
+  if (IsKeyPressed(KEY_DOWN) || IsKeyPressedRepeat(KEY_DOWN))
+  {
+    cursor.moveCursorDown(buffer);
+    this->scrollIfCursorOutOfBounds();
+  }
+  else if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE))
+  {
+    std::size_t line_index { cursor.getLineIndex() };
+    std::size_t column_index { cursor.getColumnIndex() };
+
+    if (column_index > 0)
+    {
+      buffer.deleteChar(line_index, column_index);
+      cursor.moveCursorLeft(buffer);
+    }
+    else if (line_index > 0)
+    {
+      cursor.moveCursorLeft(buffer);
+      buffer.joinLines(line_index);
+    }
+
+    this->scrollIfCursorOutOfBounds();
+  }
+  else if (IsKeyPressed(KEY_ENTER) || IsKeyPressedRepeat(KEY_ENTER))
+  {
+    buffer.insertNewline(cursor.getLineIndex(), cursor.getColumnIndex());
+    cursor.moveCursorDown(buffer);
+    cursor.moveCursorToLineStart();
+    this->scrollIfCursorOutOfBounds();
+
+  }
+}
+
+void EditorView::handleArrowKeys()
+{
+  if (IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT)) 
+  {
+    cursor.moveCursorRight(buffer);
+    this->scrollIfCursorOutOfBounds();
+  }
+  else if (IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) 
+  {
+    cursor.moveCursorLeft(buffer);
+    this->scrollIfCursorOutOfBounds();
+  }
+  else if (IsKeyPressed(KEY_UP) || IsKeyPressedRepeat(KEY_UP)) 
+  {
+    cursor.moveCursorUp(buffer);
+    this->scrollIfCursorOutOfBounds();
+  }
+}
+
+void EditorView::handleMouseClick()
+{
+  if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+  {
+    Vector2 mouse_position = GetMousePosition();
+    cursor.setCursorPositionMouse(mouse_position.x, mouse_position.y, x, y, buffer);
+  }
+}
+
 void EditorView::scrollIfCursorOutOfBounds()
 {
   // NOTE FUTURE WORK: Can we track the cursor position and index in the object itself
@@ -140,21 +156,15 @@ void EditorView::scrollIfCursorOutOfBounds()
     x -= (cursor_x + STEP_WIDTH) - (screen_width - 10);
 }
 
-// NOTE: Stupid decision just calculate it inside the renderText function.
-void EditorView::calculateViewPort(std::size_t& first_visible_line_index, std::size_t& last_visible_line_index)
-{
-  first_visible_line_index =
-    static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)));
-
-  last_visible_line_index =
-    static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1));
-}
-
 void EditorView::renderText()
 {
-  std::size_t first_visible_line_index {};
-  std::size_t last_visible_line_index {};
-  this->calculateViewPort(first_visible_line_index, last_visible_line_index);
+  std::size_t first_visible_line_index { 
+    static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)))
+  };
+  std::size_t last_visible_line_index {
+    static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1))
+  };
+
   float line_y { this->y + first_visible_line_index * (FONT_SIZE + 2) };
   for (size_t i { first_visible_line_index }; i < last_visible_line_index && i < this->buffer.lines_of_text.size(); i++)
   {
