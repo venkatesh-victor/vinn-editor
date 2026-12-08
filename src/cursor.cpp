@@ -8,7 +8,7 @@
 #include "config.h"
 #include "buffer.h"
 
-void Cursor::drawCursor(float x, float y)
+void Cursor::draw(float x, float y)
 {
   float cursor_x { x + this->column_index * STEP_WIDTH };
   float cursor_y { y + this->line_index * (FONT_SIZE + 2) };

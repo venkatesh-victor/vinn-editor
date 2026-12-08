@@ -113,7 +113,8 @@ void EditorView::update()
 
 void EditorView::draw()
 {
-  this->renderText(); 
+  this->renderText();
+  this->cursor.draw(this->x, this->y);
 }
 
 void EditorView::scrollIfCursorOutOfBounds()

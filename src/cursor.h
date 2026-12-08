@@ -14,7 +14,7 @@ class Cursor
   std::size_t preferred_column { column_index };
 
 public:
-  void drawCursor(float x, float y);
+  void draw(float x, float y);
   void moveCursorRight(const Buffer& buffer);
   void moveCursorLeft(const Buffer& buffer);
   void moveCursorUp(const Buffer& buffer);
