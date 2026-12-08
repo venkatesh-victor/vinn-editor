@@ -17,6 +17,11 @@ add_executable(editor
     src/buffer.cpp
     src/cursor.cpp
     src/main.cpp
+    src/widgets/editor_view.cpp
+)
+
+target_include_directories(editor PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 # Enable strict compiler warnings for your C++ code
@@ -31,3 +36,4 @@ target_link_libraries(editor PRIVATE raylib)
 if(APPLE)
     target_link_libraries(editor PRIVATE "-framework IOKit" "-framework Cocoa" "-framework OpenGL")
 endif()
+

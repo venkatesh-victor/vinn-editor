@@ -55,7 +55,6 @@ int main(int argc, char* argv[])
       }
 
       key = GetCharPressed();
-
     }
 
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT)) 
