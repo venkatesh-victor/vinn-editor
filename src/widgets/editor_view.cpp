@@ -1,11 +1,16 @@
-#include "editor_view.h"
-#include "config.h"
-
 #include <raylib.h>
 #include <raymath.h>
 
+
+#include "editor_view.h"
+#include "config.h"
+
+
 EditorView::EditorView(const char* file_name, Font font)
-  : buffer { file_name }, cursor {}, font { font }
+  : buffer { file_name },
+    cursor {},
+    font { font },
+    bounds { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT }
 {}
 
 void EditorView::handleInput()
@@ -17,48 +22,53 @@ void EditorView::handleInput()
 
 void EditorView::update()
 {
-  this->first_visible_line_index = 
-    static_cast<std::size_t>(std::floor(std::abs(y) / (FONT_SIZE + 2)));
-  this->last_visible_line_index =
-    static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1));
-
-  float max_line_width {};
-  for (
-    std::size_t i { this->first_visible_line_index };
-    i < this->last_visible_line_index && i < this->buffer.lines_of_text.size(); 
-    i++
-  )
+  float max_line_width { 0.0f };
+  for (const auto& line : buffer.lines_of_text)
   {
-    float line_width = this->buffer.lines_of_text[i].size() * STEP_WIDTH;
-    max_line_width = std::max(line_width, max_line_width);
+     float line_width = line.size() * STEP_WIDTH;
+     max_line_width = std::max(line_width, max_line_width);
   }
 
   float max_scroll_x {
-    std::floor(
-      std::max(0.0f, max_line_width - GetScreenWidth() + 10 + (5 * STEP_WIDTH)) / STEP_WIDTH
-    ) * STEP_WIDTH
+     std::floor(
+       std::max(
+        0.0f,
+        max_line_width - this->bounds.width + this->editor_view_text_border_x + (5 * STEP_WIDTH)
+        ) / STEP_WIDTH
+     ) * STEP_WIDTH
   };
 
-  float total_text_height { 
-    static_cast<float>(buffer.lines_of_text.size() * (FONT_SIZE + 2)) 
+  float total_text_height {
+    static_cast<float>(buffer.lines_of_text.size() * (FONT_SIZE + 2))
   };
 
   float max_scroll_y {
-    std::max(0.0f, total_text_height - GetScreenHeight() + 10)
+    std::max(0.0f, total_text_height - (FONT_SIZE + 2))
   };
 
   Vector2 mouse_scroll { GetMouseWheelMoveV() };
-  this->x += mouse_scroll.x * STEP_WIDTH;
-  this->y += mouse_scroll.y * (FONT_SIZE + 2);
+  this->text_scroll_x += mouse_scroll.x * STEP_WIDTH;
+  this->text_scroll_y += mouse_scroll.y * (FONT_SIZE + 2);
 
-  this->x = Clamp(x, 10 - max_scroll_x, 10);
-  this->y = Clamp(y, 10 - max_scroll_y, 10);
+  this->text_scroll_x = Clamp(
+    this->text_scroll_x,
+    -max_scroll_x, 
+    this->editor_view_text_border_x
+  );
+  this->text_scroll_y = Clamp(
+      this->text_scroll_y,
+      -max_scroll_y,
+      this->editor_view_text_border_y
+  );
 }
+
 
 void EditorView::draw()
 {
+  BeginScissorMode(bounds.x, bounds.y, bounds.width, bounds.height);
   this->renderText();
-  this->cursor.draw(this->x, this->y);
+  this->cursor.draw(this->text_scroll_x, this->text_scroll_y);
+  EndScissorMode();
 }
 
 void EditorView::handleCoreTyping()
@@ -88,7 +98,7 @@ void EditorView::handleCoreTyping()
   }
   else if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE))
   {
-    std::size_t line_index { cursor.getLineIndex() };
+    std::size_t line_index   { cursor.getLineIndex() };
     std::size_t column_index { cursor.getColumnIndex() };
 
     if (column_index > 0)
@@ -110,7 +120,6 @@ void EditorView::handleCoreTyping()
     cursor.moveCursorDown(buffer);
     cursor.moveCursorToLineStart();
     this->scrollIfCursorOutOfBounds();
-
   }
 }
 
@@ -138,44 +147,61 @@ void EditorView::handleMouseClick()
   if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
   {
     Vector2 mouse_position = GetMousePosition();
-    cursor.setCursorPositionMouse(mouse_position.x, mouse_position.y, x, y, buffer);
+    cursor.setCursorPositionMouse(
+      mouse_position.x, 
+      mouse_position.y, 
+      this->text_scroll_x, 
+      this->text_scroll_y, buffer
+    );
   }
 }
 
 void EditorView::scrollIfCursorOutOfBounds()
 {
-  // NOTE FUTURE WORK: Can we track the cursor position and index in the object itself
+  // NOTE FUTURE WORK: Can we track the cursor co-ordinate in the cursor object itself
   // instead of recalculating it again and again?
-  float cursor_y { static_cast<float>(y + this->cursor.getLineIndex() * (FONT_SIZE + 2)) };
-  float cursor_x { static_cast<float>(x + this->cursor.getColumnIndex() * STEP_WIDTH) };
+  float cursor_x { static_cast<float>(this->text_scroll_x + this->cursor.getColumnIndex() * STEP_WIDTH) };
+  float cursor_y { static_cast<float>(this->text_scroll_y + this->cursor.getLineIndex() * (FONT_SIZE + 2)) };
 
-  int screen_height { GetScreenHeight() };
-  int screen_width  { GetScreenWidth() };
+  if (cursor_y < this->editor_view_text_border_y)
+    this->text_scroll_y += this->editor_view_text_border_y - cursor_y;
 
-  if (cursor_y < 0)
-    y += 10 - cursor_y;
+  else if (cursor_y + FONT_SIZE > this->bounds.height - this->editor_view_text_border_y)
+    this->text_scroll_y -= (cursor_y + FONT_SIZE) - (this->bounds.height - this->editor_view_text_border_y);
 
-  else if (cursor_y + FONT_SIZE > screen_height - 10)
-    y -= (cursor_y + FONT_SIZE) - (screen_height - 10);
+  if (cursor_x < this->editor_view_text_border_x)
+    this->text_scroll_x += this->editor_view_text_border_x - cursor_x;
 
-  if (cursor_x < 10)
-    x += 10 - cursor_x;
-
-  else if (cursor_x + STEP_WIDTH > screen_width - 10)
-    x -= (cursor_x + STEP_WIDTH) - (screen_width - 10);
+  else if (cursor_x + STEP_WIDTH > this->bounds.width - this->editor_view_text_border_x)
+    this->text_scroll_x -= (cursor_x + STEP_WIDTH) - (this->bounds.width - this->editor_view_text_border_x);
 }
 
 void EditorView::renderText()
 {
-  float line_y { this->y + first_visible_line_index * (FONT_SIZE + 2) };
+  this->first_visible_line_index =
+    static_cast<std::size_t>(std::floor(std::abs(this->text_scroll_y) / (FONT_SIZE + 2)));
+  this->last_visible_line_index =
+    static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1));
+
+  float line_y { this->bounds.y + this->text_scroll_y + this->first_visible_line_index * (FONT_SIZE + 2) };
+  float line_x { bounds.x + this->text_scroll_x };
+
   for (
-    size_t i { this->first_visible_line_index };
-    i < last_visible_line_index && i < this->buffer.lines_of_text.size();
+    std::size_t i { this->first_visible_line_index };
+    i < this->last_visible_line_index && i < this->buffer.lines_of_text.size();
     i++
   )
   {
     const std::string& line = this->buffer.lines_of_text[i];
-    DrawTextEx(this->font, line.c_str(), Vector2 { x, line_y }, FONT_SIZE, LETTER_SPACING, WHITE);
+    DrawTextEx(
+      this->font, 
+      line.c_str(), 
+      Vector2 { line_x, line_y }, 
+      FONT_SIZE, 
+      LETTER_SPACING, 
+      WHITE
+    );
     line_y += FONT_SIZE + 2;
   }
 }
+

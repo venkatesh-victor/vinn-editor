@@ -20,7 +20,7 @@ int main(int argc, char* argv[])
 
   const char* font_path { "../font/JetBrains_Mono/static/JetBrainsMono-Regular.ttf" };
 
-  InitWindow(SCREEN_HEIGHT, SCREEN_WIDTH, "sharanga");
+  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "sharanga");
 
   if (!FileExists(font_path)) 
   {

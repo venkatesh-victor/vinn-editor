@@ -20,8 +20,12 @@ private:
   Cursor cursor;
   Font font;
 
-  float x { 10 };
-  float y { 10 };
+  Rectangle bounds;
+
+  const float editor_view_text_border_x { 10 };
+  const float editor_view_text_border_y { 10 };
+  float text_scroll_x { editor_view_text_border_x };
+  float text_scroll_y { editor_view_text_border_y };
 
   std::size_t first_visible_line_index;
   std::size_t last_visible_line_index;
