@@ -84,12 +84,12 @@ void Cursor::setCursorPositionMouse(
   this->column_index = std::min(this->column_index, buffer.lines_of_text[this->line_index].size());
 }
 
-std::size_t Cursor::getLineIndex()
+std::size_t Cursor::getLineIndex() const
 {
   return this->line_index;
 }
 
-std::size_t Cursor::getColumnIndex()
+std::size_t Cursor::getColumnIndex() const
 {
   return this->column_index;
 }

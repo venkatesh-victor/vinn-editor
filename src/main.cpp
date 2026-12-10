@@ -6,6 +6,7 @@
 #include "cursor.h"
 #include "config.h"
 #include "widgets/editor_view.h"
+#include "widgets/status_bar.h"
 
 
 void scrollIfCursorOutOfBounds(Cursor& cursor, float& x, float& y);
@@ -30,15 +31,18 @@ int main(int argc, char* argv[])
   Font custom_font = LoadFontEx(font_path, FONT_SIZE + 1, 0, 0);
   SetTextureFilter(custom_font.texture, TEXTURE_FILTER_BILINEAR);
   EditorView editor_view { argv[1], custom_font };
+  StatusBar status_bar { custom_font, editor_view };
 
   while (!WindowShouldClose())
   {
     editor_view.handleInput();
     editor_view.update();
+    status_bar.update();
 
     BeginDrawing();
       ClearBackground(BLACK);
       editor_view.draw();
+      status_bar.draw();
     EndDrawing();
   }
 

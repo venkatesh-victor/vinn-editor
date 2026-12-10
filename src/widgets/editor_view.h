@@ -15,6 +15,9 @@ public:
   void update();
   void draw();
 
+  std::size_t getCursorLinePosition() const;
+  std::size_t getCursorColumnPosition() const;
+
 private:
   Buffer buffer;
   Cursor cursor;

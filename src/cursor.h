@@ -23,8 +23,8 @@ public:
 
   void setCursorPositionMouse(float mouse_x, float mouse_y, float x, float y, const Buffer& buffer);
 
-  std::size_t getLineIndex();
-  std::size_t getColumnIndex();
+  std::size_t getLineIndex() const;
+  std::size_t getColumnIndex() const;
 };
 
 #endif

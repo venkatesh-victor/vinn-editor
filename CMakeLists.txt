@@ -18,6 +18,7 @@ add_executable(editor
     src/cursor.cpp
     src/main.cpp
     src/widgets/editor_view.cpp
+    src/widgets/status_bar.cpp
 )
 
 target_include_directories(editor PRIVATE

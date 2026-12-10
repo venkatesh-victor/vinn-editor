@@ -10,7 +10,7 @@ EditorView::EditorView(const char* file_name, Font font)
   : buffer { file_name },
     cursor {},
     font { font },
-    bounds { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT }
+    bounds { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT - 25 }
 {}
 
 void EditorView::handleInput()
@@ -22,6 +22,8 @@ void EditorView::handleInput()
 
 void EditorView::update()
 {
+  // NOTE FUTURE WORK: It is highly inefficient to find the max character line every
+  // single frame. optimize this by tracking the max character line in the buffer.
   float max_line_width { 0.0f };
   for (const auto& line : buffer.lines_of_text)
   {
@@ -203,5 +205,15 @@ void EditorView::renderText()
     );
     line_y += FONT_SIZE + 2;
   }
+}
+
+std::size_t EditorView::getCursorLinePosition() const
+{
+  return this->cursor.getLineIndex() + 1;
+}
+
+std::size_t EditorView::getCursorColumnPosition() const
+{
+  return this->cursor.getColumnIndex() + 1;
 }
 
