@@ -19,13 +19,17 @@ int main(int argc, char* argv[])
     return 0;
   }
 
-  const char* font_path { "../font/JetBrains_Mono/static/JetBrainsMono-Regular.ttf" };
+  const char* font_path {
+    "../font/JetBrains_Mono/static/JetBrainsMono-Regular.ttf"
+  };
 
   InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "sharanga");
 
   if (!FileExists(font_path)) 
   {
-    std::cout << "ERROR: Font not found! Current working dir: " << GetWorkingDirectory() << std::endl;
+    std::cout << "ERROR: Font not found! Current working dir: "
+              << GetWorkingDirectory() 
+              << std::endl;
   }
 
   Font custom_font = LoadFontEx(font_path, FONT_SIZE + 1, 0, 0);

@@ -71,12 +71,7 @@ void Cursor::moveCursorToLineStart()
   this->column_index = 0;
 }
 
-void Cursor::setCursorPositionMouse(
-    float mouse_x, 
-    float mouse_y, 
-    float x, 
-    float y,
-    const Buffer& buffer)
+void Cursor::setCursorPositionMouse(float mouse_x, float mouse_y, float x, float y, const Buffer& buffer)
 {
   this->line_index = static_cast<std::size_t>(std::max(0.0f, std::floor(mouse_y - y) / (FONT_SIZE + 2)));
   this->line_index = std::min(this->line_index, buffer.lines_of_text.size() - 1);

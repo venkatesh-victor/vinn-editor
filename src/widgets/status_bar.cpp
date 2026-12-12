@@ -5,9 +5,9 @@
 #include <string>
 
 StatusBar::StatusBar(Font font, EditorView& editor_view)
-  : font   { font },
+  : font        { font },
     editor_view { editor_view },
-    bounds { 0, SCREEN_HEIGHT - 25, SCREEN_WIDTH, 25 }
+    bounds      { 0, SCREEN_HEIGHT - 25, SCREEN_WIDTH, 25 }
 {}
 
 void StatusBar::update()
@@ -30,11 +30,17 @@ void StatusBar::setCursorPosition()
 void StatusBar::renderText()
 {
   std::string line_column_info {
-    std::to_string(this->cursor_line_position) + ":" + std::to_string(cursor_column_position)
+    std::to_string(this->cursor_line_position) 
+    + ":" 
+    + std::to_string(cursor_column_position)
   };
 
-  float info_text_size
-    = MeasureTextEx(this->font, line_column_info.c_str(), FONT_SIZE, LETTER_SPACING).x;
+  float info_text_size = MeasureTextEx(
+    this->font,
+    line_column_info.c_str(), 
+    FONT_SIZE, 
+    LETTER_SPACING
+  ).x;
 
   int padding { 10 };
   float text_x { this->bounds.x + this->bounds.width - info_text_size - padding };

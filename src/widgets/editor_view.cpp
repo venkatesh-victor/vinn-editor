@@ -9,7 +9,7 @@
 EditorView::EditorView(const char* file_name, Font font)
   : buffer { file_name },
     cursor {},
-    font { font },
+    font   { font },
     bounds { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT - 25 }
 {}
 
