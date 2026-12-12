@@ -13,6 +13,8 @@ constexpr float STEP_WIDTH {
   (static_cast<float>(FONT_SIZE) / (FONT_SIZE + 1) * 9.0f + LETTER_SPACING)
 };
 
+constexpr int EDITOR_PADDIMG { 10 };
+
 #define MOUSE_SENSITIVITY 20
 
 #endif
