@@ -25,6 +25,7 @@ void Cursor::moveCursorRight(const Buffer& buffer)
   {
     this->line_index += 1;
     this->column_index = 0;
+    this->preferred_column = 0;
     return;
   }
 
@@ -41,6 +42,7 @@ void Cursor::moveCursorLeft(const Buffer& buffer)
   {
     this->line_index -= 1;
     this->column_index = buffer.lines_of_text[line_index].size();
+    this->preferred_column = this->column_index;
     return;
   }
 

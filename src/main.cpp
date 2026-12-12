@@ -3,13 +3,10 @@
 #include <raylib.h>
 #include <raymath.h>
 
-#include "cursor.h"
+
 #include "config.h"
 #include "widgets/editor_view.h"
 #include "widgets/status_bar.h"
-
-
-void scrollIfCursorOutOfBounds(Cursor& cursor, float& x, float& y);
 
 int main(int argc, char* argv[])
 {
