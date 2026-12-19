@@ -33,15 +33,24 @@ public:
 
 class PieceTable
 {
-private:
+public:
   std::string original;
   std::string add;
   std::vector<Piece> pieces;
 
+  std::size_t getNumberOfLinesInPiece(const Piece& piece) const;
+
 public:
   PieceTable(const char* file_name);
-  void insertChar(std::size_t pos, char character);
-  void deleteChar(std::size_t pos);
+  void insertChar(const std::size_t line_index, const std::size_t column_index, const char ch);
+  void deleteChar(const std::size_t line_index, const std::size_t column_index);
+  void insertChar(const std::size_t pos, const char character);
+  void deleteChar(const std::size_t pos);
+  
+  std::size_t getPosFromLineColumn(std::size_t target_line, std::size_t target_col) const;
+  std::size_t getLineCount() const;
+  std::string getLine(const std::size_t target_line) const;
+  std::size_t getMaxLineLength();
 };
 
 #endif

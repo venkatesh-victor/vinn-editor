@@ -1,8 +1,9 @@
 #ifndef __EDITOR_H
 #define __EDITOR_H
 
-#include "buffer.h"
+// #include "buffer.h"
 #include "cursor.h"
+#include "piece_table.h"
 
 #include <raylib.h>
 
@@ -19,7 +20,7 @@ public:
   std::size_t getCursorColumnPosition() const;
 
 private:
-  Buffer buffer;
+  PieceTable buffer;
   Cursor cursor;
   Font font;
 
@@ -36,6 +37,8 @@ private:
   void handleCoreTyping();
   void handleArrowKeys();
   void handleMouseClick();
+  void handleEnter();
+  void handleBackspace();
   void scrollIfCursorOutOfBounds();
   void renderText();
 };

@@ -6,7 +6,8 @@
 
 #include "cursor.h"
 #include "config.h"
-#include "buffer.h"
+// #include "buffer.h"
+#include "piece_table.h"
 
 void Cursor::draw(float x, float y)
 {
@@ -15,13 +16,13 @@ void Cursor::draw(float x, float y)
   DrawRectangle(cursor_x, cursor_y, 2, FONT_SIZE, WHITE);
 }
 
-void Cursor::moveCursorRight(const Buffer& buffer)
+void Cursor::moveCursorRight(const PieceTable& buffer)
 {
-  if (this->line_index == buffer.lines_of_text.size() - 1 &&
-      this->column_index == buffer.lines_of_text[line_index].size())
+  if (this->line_index == buffer.getLineCount() - 1 &&
+      this->column_index == buffer.getLine(line_index).size())
     return;
 
-  if (this->column_index == buffer.lines_of_text[line_index].size())
+  if (this->column_index == buffer.getLine(line_index).size())
   {
     this->line_index += 1;
     this->column_index = 0;
@@ -33,7 +34,7 @@ void Cursor::moveCursorRight(const Buffer& buffer)
   this->preferred_column += 1;
 }
 
-void Cursor::moveCursorLeft(const Buffer& buffer)
+void Cursor::moveCursorLeft(const PieceTable& buffer)
 {
   if (this->line_index == 0 && this->column_index == 0)
     return;
@@ -41,7 +42,7 @@ void Cursor::moveCursorLeft(const Buffer& buffer)
   if (this->column_index == 0)
   {
     this->line_index -= 1;
-    this->column_index = buffer.lines_of_text[line_index].size();
+    this->column_index = buffer.getLine(this->line_index).size();
     this->preferred_column = this->column_index;
     return;
   }
@@ -50,22 +51,22 @@ void Cursor::moveCursorLeft(const Buffer& buffer)
   this->preferred_column -= 1;
 }
 
-void Cursor::moveCursorUp(const Buffer& buffer)
+void Cursor::moveCursorUp(const PieceTable& buffer)
 {
   if (this->line_index == 0)
     return;
 
   this->line_index -= 1;
-  this->column_index = std::min(this->preferred_column, buffer.lines_of_text[line_index].size());
+  this->column_index = std::min(this->preferred_column, buffer.getLine(this->line_index).size());
 }
 
-void Cursor::moveCursorDown(const Buffer& buffer)
+void Cursor::moveCursorDown(const PieceTable& buffer)
 {
-  if (this->line_index == buffer.lines_of_text.size() - 1)
+  if (this->line_index == buffer.getLineCount() - 1)
     return;
 
   this->line_index += 1;
-  this->column_index = std::min(this->preferred_column, buffer.lines_of_text[line_index].size());
+  this->column_index = std::min(this->preferred_column, buffer.getLine(this->line_index).size());
 }
 
 void Cursor::moveCursorToLineStart()
@@ -73,12 +74,12 @@ void Cursor::moveCursorToLineStart()
   this->column_index = 0;
 }
 
-void Cursor::setCursorPositionMouse(float mouse_x, float mouse_y, float x, float y, const Buffer& buffer)
+void Cursor::setCursorPositionMouse(float mouse_x, float mouse_y, float x, float y, const PieceTable& buffer)
 {
   this->line_index = static_cast<std::size_t>(std::max(0.0f, std::floor(mouse_y - y) / (FONT_SIZE + 2)));
-  this->line_index = std::min(this->line_index, buffer.lines_of_text.size() - 1);
+  this->line_index = std::min(this->line_index, buffer.getLineCount() - 1);
   this->column_index = static_cast<std::size_t>(std::max(0.0f, std::floor(mouse_x - x) / STEP_WIDTH));
-  this->column_index = std::min(this->column_index, buffer.lines_of_text[this->line_index].size());
+  this->column_index = std::min(this->column_index, buffer.getLine(this->line_index).size());
 }
 
 std::size_t Cursor::getLineIndex() const
