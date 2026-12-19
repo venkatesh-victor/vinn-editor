@@ -28,6 +28,7 @@ PieceTable::PieceTable(const char* file_name)
 
   Piece initial_piece { Source::Original, 0, this->original.length() };
   this->pieces.push_back(initial_piece);
+  this->recomputeStats();
 }
 
 void PieceTable::insertChar(const std::size_t line_index, const std::size_t column_index, const char ch)
@@ -43,6 +44,7 @@ void PieceTable::deleteChar(const std::size_t line_index, const std::size_t colu
 // NOTE: Need to optimize this. Every time a char is inserted it goes through every pieces of the table.
 void PieceTable::insertChar(const std::size_t pos, const char character)
 {
+  this->stats_clean = false;
   std::size_t add_start { this->add.size() };
   this->add.push_back(character);
   Piece new_piece { Source::Add, add_start, 1};
@@ -104,6 +106,7 @@ void PieceTable::insertChar(const std::size_t pos, const char character)
 // NOTE: Need to optimize this. every time  a char is deleted, it goes through every pieces of the table.
 void PieceTable::deleteChar(const std::size_t pos)
 {
+  this->stats_clean = false;
   std::size_t current_pos { 0 };
 
   for (std::size_t i { 0 }; i < this->pieces.size(); i++)
@@ -152,15 +155,62 @@ void PieceTable::deleteChar(const std::size_t pos)
 
 }
 
-std::size_t PieceTable::getLineCount() const
+void PieceTable::recomputeStats() const
+{
+  if (stats_clean)
+    return;
+
+  this->cached_line_count = this->countLines();      
+  this->cached_longest_line_len = this->findLongestLineLen();
+  this->stats_clean = true;
+}
+
+std::size_t PieceTable::countLines() const
 {
   std::size_t line_count { 1 };
+  
   for (const auto& piece : this->pieces)
-  {
     line_count += getNumberOfLinesInPiece(piece);
-  }
 
   return line_count;
+}
+
+std::size_t PieceTable::findLongestLineLen() const 
+{
+  std::size_t longest_len { 0 };
+  std::size_t current_len { 0 };
+
+  for (const auto& piece : this->pieces)
+  {
+    const std::string& buffer {
+      (piece.source == Source::Add) ? this->add : this->original
+    };
+
+    for (std::size_t i { 0 }; i < piece.length; i++)
+    {
+      char ch = buffer[piece.start + i];
+
+      if (ch == '\n')
+      {
+        longest_len = std::max(longest_len, current_len);
+        current_len = 0;
+      }
+
+      else if (ch != '\r')
+      {
+        current_len += 1;
+      }
+    }
+  }
+
+  return std::max(longest_len, current_len);
+}
+
+
+std::size_t PieceTable::getLineCount() const
+{
+  this->recomputeStats();
+  return this->cached_line_count;
 }
 
 std::size_t PieceTable::getNumberOfLinesInPiece(const Piece& piece) const
@@ -215,31 +265,8 @@ std::string PieceTable::getLine(std::size_t target_line) const
 
 std::size_t PieceTable::getMaxLineLength()
 {
-  std::size_t max_len     { 0 };
-  std::size_t current_len { 0 };
-
-  for (const auto& piece : this->pieces)
-  {
-    const std::string& buffer { (piece.source == Source::Add) ? this->add : this->original };
-
-    for (std::size_t i { 0 }; i < piece.length; i++)
-    {
-      char ch = buffer[piece.start + i];
-
-      if (ch == '\n')
-      {
-        max_len = std::max(max_len, current_len);
-        current_len = 0;
-      }
-
-      else if (ch != '\r')
-      {
-        current_len += 1;
-      }
-    }
-  }
-
-  return std::max(max_len, current_len);
+  this->recomputeStats();
+  return this->cached_longest_line_len;
 }
 
 std::size_t PieceTable::getPosFromLineColumn(std::size_t target_line, std::size_t target_col) const

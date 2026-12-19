@@ -39,7 +39,15 @@ private:
   std::string add;
   std::vector<Piece> pieces;
 
+  mutable bool stats_clean { false };
+  mutable std::size_t cached_line_count { 1 };
+  mutable std::size_t cached_longest_line_len { 0 };
+
   std::size_t getNumberOfLinesInPiece(const Piece& piece) const;
+  std::size_t findLongestLineLen() const;
+  std::size_t countLines() const;
+
+  void recomputeStats() const;
 
 public:
   PieceTable(const char* file_name);
