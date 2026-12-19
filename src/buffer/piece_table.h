@@ -27,6 +27,7 @@ public:
   Source source;
   std::size_t start;
   std::size_t length;
+  std::vector<std::size_t> line_starts;
 
   Piece(Source source, std::size_t start, std::size_t length);
 };

@@ -45,15 +45,17 @@ void PieceTable::insertChar(const std::size_t pos, const char character)
 {
   std::size_t add_start { this->add.size() };
   this->add.push_back(character);
+  Piece new_piece { Source::Add, add_start, 1};
 
   std::size_t current_pos { 0 };
-  for (std::size_t i { 0 }; i < this->pieces.size(); i++)
+  for (std::size_t i{}; i < this->pieces.size(); i++)
   {
-    if (current_pos + this->pieces[i].length >= pos)
+    Piece& piece = this->pieces[i];
+    std::size_t offset_in_piece { pos - current_pos };
+
+    if (current_pos + piece.length >= pos)
     {
-      std::size_t offset_in_piece = pos - current_pos;
-      
-      // Cursor is at the start of the piece.
+      // Cursor is at the start of a piece.
       if (offset_in_piece == 0)
       {
         if (i > 0 &&
@@ -64,42 +66,38 @@ void PieceTable::insertChar(const std::size_t pos, const char character)
         }
         else 
         {
-          Piece new_piece { Source::Add, add_start, 1};
           this->pieces.insert(this->pieces.begin() + i, new_piece);
         }
       }
 
-      // Cursor is at the end of the piece.
-      else if (offset_in_piece == this->pieces[i].length)
+      // Cursor is at the end of a piece.
+      else if (offset_in_piece == piece.length)
       {
-        if (this->pieces[i].source == Source::Add &&
-            this->pieces[i].start + this->pieces[i].length == add_start)
+        if (piece.source == Source::Add &&
+            piece.start + piece.length == add_start)
         {
-          this->pieces[i].length += 1;
+          piece.length += 1;
         }
-        else
+        else 
         {
-          Piece new_piece { Source::Add, add_start, 1 };
           this->pieces.insert(this->pieces.begin() + i + 1, new_piece);
         }
       }
 
-      // Cursor is at the middle of the piece.
+      // Cursor is at the middle of a piece
       else 
       {
-        Piece left  { this->pieces[i].source, this->pieces[i].start, offset_in_piece };
-        Piece right { this->pieces[i].source, this->pieces[i].start + offset_in_piece, this->pieces[i].length - offset_in_piece };
-        Piece new_piece { Source::Add, add_start, 1 };
+        Piece left  { piece.source, piece.start, offset_in_piece };
+        Piece right { piece.source, piece.start + offset_in_piece, piece.length - offset_in_piece };
 
         this->pieces[i] = left;
-        this->pieces.insert(this->pieces.begin() + i + 1, new_piece);
-        this->pieces.insert(this->pieces.begin() + i + 2, right);
+        this->pieces.insert(this->pieces.begin() + i + 1, { new_piece, right });
       }
 
       return;
     }
 
-    current_pos += this->pieces[i].length;
+    current_pos += piece.length;
   }
 }
 
@@ -107,46 +105,51 @@ void PieceTable::insertChar(const std::size_t pos, const char character)
 void PieceTable::deleteChar(const std::size_t pos)
 {
   std::size_t current_pos { 0 };
+
   for (std::size_t i { 0 }; i < this->pieces.size(); i++)
   {
-    if (current_pos + this->pieces[i].length > pos)
-    {
-      std::size_t offset_in_piece = pos - current_pos;
+    Piece& piece = this->pieces[i];
 
-      // the piece only has one char
+    if (current_pos + piece.length > pos)
+    {
+      std::size_t offset_in_piece { pos - current_pos };
+
+      // The piece has only one char.
       if (this->pieces[i].length == 1)
       {
         this->pieces.erase(this->pieces.begin() + i);
         return;
       }
-      
-      // Cursor at the start of the piece.
+
+      // Cursor at the start of a piece.
       if (offset_in_piece == 0)
       {
-        this->pieces[i].start  += 1;
-        this->pieces[i].length -= 1;
+        piece.start  += 1;
+        piece.length -= 1;
+      }
+      
+      // Cursor at the end of a piece.
+      else if (offset_in_piece == piece.length - 1)
+      {
+        piece.length -= 1;
       }
 
-      // Cursor at the end of the piece.
-      else if (offset_in_piece == this->pieces[i].length - 1)
+      // Cursor at the middle of a piece.
+      else
       {
-        this->pieces[i].length -= 1;
-      }
-
-      // Cursor at the middle of the piece.
-      else 
-      {
-        Piece left  { this->pieces[i].source, this->pieces[i].start, offset_in_piece };
-        Piece right { this->pieces[i].source, this->pieces[i].start + offset_in_piece + 1, this->pieces[i].length - offset_in_piece - 1 };
+        Piece left  { piece.source, piece.start, offset_in_piece };
+        Piece right { piece.source, piece.start + offset_in_piece + 1, piece.length - offset_in_piece - 1};
         this->pieces[i] = left;
         this->pieces.insert(this->pieces.begin() + i + 1, right);
       }
 
       return;
     }
+    
+    current_pos += piece.length;
 
-    current_pos += this->pieces[i].length;
   }
+
 }
 
 std::size_t PieceTable::getLineCount() const
