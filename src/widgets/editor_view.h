@@ -3,7 +3,7 @@
 
 // #include "buffer.h"
 #include "cursor.h"
-#include "piece_table.h"
+#include "buffer/piece_table.h"
 
 #include <raylib.h>
 

@@ -33,7 +33,7 @@ public:
 
 class PieceTable
 {
-public:
+private:
   std::string original;
   std::string add;
   std::vector<Piece> pieces;

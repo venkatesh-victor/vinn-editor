@@ -6,8 +6,7 @@
 
 #include "cursor.h"
 #include "config.h"
-// #include "buffer.h"
-#include "piece_table.h"
+#include "buffer/piece_table.h"
 
 void Cursor::draw(float x, float y)
 {

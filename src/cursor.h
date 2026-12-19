@@ -5,7 +5,7 @@
 #include <cmath>
 #include <raylib.h>
 
-#include <piece_table.h>
+#include "buffer/piece_table.h"
 
 class Cursor
 {

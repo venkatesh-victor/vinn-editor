@@ -1,6 +1,5 @@
 #include <raylib.h>
 #include <raymath.h>
-#include <iostream>
 
 
 #include "editor_view.h"
@@ -87,14 +86,6 @@ void EditorView::handleCoreTyping()
           static_cast<char>(key)
       );
 
-      std::cout << "Typed '" << static_cast<char>(key) << "' at ("
-          << this->cursor.getLineIndex() << ", " << this->cursor.getColumnIndex() << ") | "
-          << "add='" << this->buffer.add << "' | pieces=" << this->buffer.pieces.size() << '\n';
-      for (const auto& p : this->buffer.pieces) {
-          std::cout << "  [" << (p.source == Source::Add ? "Add" : "Orig")
-                    << " start=" << p.start << " len=" << p.length << "]\n";
-      }
-
       this->cursor.moveCursorRight(this->buffer);
       this->scrollIfCursorOutOfBounds();
     }
@@ -115,14 +106,6 @@ void EditorView::handleBackspace()
       std::size_t pos { buffer.getPosFromLineColumn(line_index, column_index) };
       cursor.moveCursorLeft(this->buffer);
       buffer.deleteChar(pos - 1);
-
-      // std::cout << "Typed '" << "backspace" << "' at ("
-      //     << this->cursor.getLineIndex() << ", " << this->cursor.getColumnIndex() << ") | "
-      //     << "add='" << this->buffer.add << "' | pieces=" << this->buffer.pieces.size() << '\n';
-      // for (const auto& p : this->buffer.pieces) {
-      //     std::cout << "  [" << (p.source == Source::Add ? "Add" : "Orig")
-      //               << " start=" << p.start << " len=" << p.length << "]\n";
-      // }
     }
 
     this->scrollIfCursorOutOfBounds();

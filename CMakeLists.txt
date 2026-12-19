@@ -14,7 +14,7 @@ add_subdirectory(external/raylib)
 
 # Define your C++ editor executable
 add_executable(editor
-    src/piece_table.cpp
+    src/buffer/piece_table.cpp
     src/cursor.cpp
     src/main.cpp
     src/widgets/editor_view.cpp
