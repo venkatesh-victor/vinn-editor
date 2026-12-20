@@ -27,9 +27,9 @@ public:
   Source source;
   std::size_t start;
   std::size_t length;
-  std::vector<std::size_t> line_starts;
+  std::vector<std::size_t> newline_offsets;
 
-  Piece(Source source, std::size_t start, std::size_t length);
+  Piece(Source source, std::size_t start, std::size_t length, std::string_view buffer);
 };
 
 class PieceTable
