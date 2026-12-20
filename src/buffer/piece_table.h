@@ -60,6 +60,8 @@ public:
   std::size_t getLineCount() const;
   std::string getLine(const std::size_t target_line) const;
   std::size_t getMaxLineLength();
+
+  std::vector<std::string> getLines(std::size_t start_line, std::size_t end_line) const;
 };
 
 #endif

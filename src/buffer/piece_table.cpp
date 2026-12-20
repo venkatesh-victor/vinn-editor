@@ -134,7 +134,16 @@ void PieceTable::deleteChar(const std::size_t pos)
       // The piece has only one char.
       if (this->pieces[i].length == 1)
       {
-        this->pieces.erase(this->pieces.begin() + i);
+        if (this->pieces.size() > 1)
+        {
+          this->pieces.erase(this->pieces.begin() + i);
+        }
+
+        else 
+        {
+          this->pieces[i].length = 0;
+          this->pieces[i].newline_offsets.clear();
+        }
         return;
       }
 
@@ -322,5 +331,56 @@ std::size_t PieceTable::getPosFromLineColumn(std::size_t target_line, std::size_
   }
 
   return current_pos;
+}
+
+// NOTE: Opening a file with "\r\n", the '\r' needs to be trimmed.
+std::vector<std::string> PieceTable::getLines(std::size_t start_line, std::size_t end_line) const
+{
+  if (start_line >= end_line)
+    return {};
+
+  std::vector<std::string> lines;
+  std::size_t current_line { 0 };
+  std::string current_text;
+
+
+  for (const auto& piece: this->pieces)
+  {
+    const std::string& buffer = (piece.source == Source::Add) ? this->add : this->original;
+    if (current_line + piece.newline_offsets.size() >= start_line)
+    {
+      std::size_t slice_start { 0 };
+      for (const std::size_t& nl_offset : piece.newline_offsets)
+      {
+        if (current_line >= start_line)
+        {
+          current_text.append(buffer, piece.start + slice_start, nl_offset - slice_start);
+          lines.push_back(std::move(current_text));
+          current_text.clear();
+
+          if (current_line + 1 == end_line)
+            return lines;
+        }
+
+        slice_start = nl_offset + 1;
+        current_line += 1;
+      }
+      
+      // Push the remaining characters if remain after last nl_offset.
+      if (current_line >= start_line && slice_start < piece.length)
+        current_text.append(buffer, piece.start + slice_start, piece.length - slice_start);
+    }
+
+    else 
+    {
+      current_line += piece.newline_offsets.size();
+    }
+  }
+
+  // Push the remaining characters (The final line of the file with no '\n')
+  if (current_line >= start_line && current_line < end_line)
+    lines.push_back(current_text);
+
+  return lines;
 }
 

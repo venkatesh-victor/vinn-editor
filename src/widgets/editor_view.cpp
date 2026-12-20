@@ -193,24 +193,19 @@ void EditorView::renderText()
   this->last_visible_line_index =
     static_cast<std::size_t>(first_visible_line_index + std::ceil((SCREEN_HEIGHT / (FONT_SIZE + 2))  + 1));
 
+  std::vector<std::string> lines = this->buffer.getLines(first_visible_line_index, last_visible_line_index);
+
   float line_y { this->bounds.y + this->text_scroll_y + this->first_visible_line_index * (FONT_SIZE + 2) };
   float line_x { bounds.x + this->text_scroll_x };
 
-  for (
-    std::size_t i { this->first_visible_line_index };
-    i < this->last_visible_line_index && i < this->buffer.getLineCount();
-    i++
-  )
+  for (const std::string& line : lines)
   {
-    const std::string& line = this->buffer.getLine(i);
-    DrawTextEx(
-      this->font, 
-      line.c_str(), 
-      Vector2 { line_x, line_y }, 
-      FONT_SIZE, 
-      LETTER_SPACING, 
-      WHITE
-    );
+    DrawTextEx(this->font,
+               line.c_str(),
+               Vector2 { line_x, line_y },
+               FONT_SIZE,
+               LETTER_SPACING,
+               WHITE);
     line_y += FONT_SIZE + 2;
   }
 }
