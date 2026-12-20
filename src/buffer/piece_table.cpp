@@ -303,31 +303,41 @@ std::size_t PieceTable::getPosFromLineColumn(std::size_t target_line, std::size_
 {
   std::size_t current_pos  { 0 };
   std::size_t current_line { 0 };
-  std::size_t current_col  { 0 };
 
   for (const auto& piece : this->pieces)
   {
-    const std::string& buffer { (piece.source == Source::Add) ? this->add : this->original };
-
-    for (std::size_t i { 0 }; i < piece.length; i++)
+    if (current_line + piece.newline_offsets.size() >= target_line)
     {
-      if (current_line == target_line && current_col == target_col)
-        return current_pos;
+      std::size_t needed_newlines { target_line - current_line };
+      std::size_t line_start_in_piece { 0 };
+      std::size_t line_end_in_piece   { 0 };
 
-      char ch { buffer[piece.start + i] };
-      if (ch == '\n')
+      if (needed_newlines > 0)
       {
-        current_line += 1;
-        current_col   = 0;
+        line_start_in_piece = piece.newline_offsets[needed_newlines - 1] + 1;
+        current_line = target_line;
       }
 
-      else if (ch != '\r')
-      {
-        current_col += 1;
-      }
+      if (needed_newlines < piece.newline_offsets.size())
+        line_end_in_piece = piece.newline_offsets[needed_newlines];
+      else
+        line_end_in_piece = piece.length;
 
-      current_pos += 1;
+      std::size_t available_char { line_end_in_piece - line_start_in_piece };
+
+      if (target_col <= available_char)
+        return current_pos + line_start_in_piece + target_col;
+      if (needed_newlines < piece.newline_offsets.size())
+        return current_pos + line_end_in_piece;
+        
+      target_col -= available_char;
     }
+
+    else 
+    {
+      current_line += piece.newline_offsets.size();
+    }
+    current_pos  += piece.length;
   }
 
   return current_pos;

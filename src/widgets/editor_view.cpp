@@ -198,7 +198,7 @@ void EditorView::renderText()
   float line_y { this->bounds.y + this->text_scroll_y + this->first_visible_line_index * (FONT_SIZE + 2) };
   float line_x { bounds.x + this->text_scroll_x };
 
-  for (const std::string& line : lines)
+  for (const auto& line : lines)
   {
     DrawTextEx(this->font,
                line.c_str(),
