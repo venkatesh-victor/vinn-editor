@@ -38,7 +38,6 @@ private:
   std::string original;
   std::string add;
   std::vector<Piece> pieces;
-
   std::size_t cached_longest_line_len { 0 };
 
   std::size_t findLongestLineLen() const;
@@ -53,8 +52,7 @@ public:
   std::size_t getPosFromLineColumn(std::size_t target_line, std::size_t target_col) const;
   std::size_t getLineCount() const;
   std::string getLine(const std::size_t target_line) const;
-  std::size_t getMaxLineLength();
-
+  std::size_t getLongestLineLength() const;
   std::vector<std::string> getLines(std::size_t start_line, std::size_t end_line) const;
 };
 

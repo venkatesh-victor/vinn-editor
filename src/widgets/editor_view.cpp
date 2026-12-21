@@ -24,10 +24,8 @@ void EditorView::handleInput()
 
 void EditorView::update()
 {
-  // NOTE FUTURE WORK: It is highly inefficient to find the max character line every
-  // single frame. optimize this by tracking the max character line in the buffer.
   float max_line_width {
-    static_cast<float>(buffer.getMaxLineLength() * STEP_WIDTH)
+    static_cast<float>(buffer.getLongestLineLength() * STEP_WIDTH)
   };
 
   float max_scroll_x {
@@ -57,9 +55,9 @@ void EditorView::update()
     this->editor_view_text_border_x
   );
   this->text_scroll_y = Clamp(
-      this->text_scroll_y,
-      -max_scroll_y,
-      this->editor_view_text_border_y
+    this->text_scroll_y,
+    -max_scroll_y,
+    this->editor_view_text_border_y
   );
 }
 
@@ -200,12 +198,14 @@ void EditorView::renderText()
 
   for (const auto& line : lines)
   {
-    DrawTextEx(this->font,
-               line.c_str(),
-               Vector2 { line_x, line_y },
-               FONT_SIZE,
-               LETTER_SPACING,
-               WHITE);
+    DrawTextEx(
+        this->font,
+        line.c_str(),
+        Vector2 { line_x, line_y },
+        FONT_SIZE,
+        LETTER_SPACING,
+        WHITE
+    );
     line_y += FONT_SIZE + 2;
   }
 }

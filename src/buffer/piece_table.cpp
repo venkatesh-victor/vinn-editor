@@ -263,7 +263,7 @@ std::string PieceTable::getLine(std::size_t target_line) const
   return result;
 }
 
-std::size_t PieceTable::getMaxLineLength()
+std::size_t PieceTable::getLongestLineLength() const
 {
   return this->cached_longest_line_len;
 }
