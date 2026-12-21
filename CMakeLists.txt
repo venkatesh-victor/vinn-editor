@@ -14,7 +14,7 @@ add_subdirectory(external/raylib)
 
 # Define your C++ editor executable
 add_executable(editor
-    src/buffer.cpp
+    src/buffer/piece_table.cpp
     src/cursor.cpp
     src/main.cpp
     src/widgets/editor_view.cpp
@@ -23,6 +23,14 @@ add_executable(editor
 
 target_include_directories(editor PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+# Enable debug symbols + Address & Undefined Behavior Sanitizers for Debug builds
+target_compile_options(editor PRIVATE
+    $<$<CONFIG:Debug>:-g -O1 -fno-omit-frame-pointer -fsanitize=address,undefined>
+)
+target_link_options(editor PRIVATE
+    $<$<CONFIG:Debug>:-fsanitize=address,undefined>
 )
 
 # Enable strict compiler warnings for your C++ code

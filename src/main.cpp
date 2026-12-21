@@ -20,7 +20,6 @@ int main(int argc, char* argv[])
     "../font/JetBrains_Mono/static/JetBrainsMono-Regular.ttf"
   };
 
-  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "sharanga");
 
   if (!FileExists(font_path)) 
   {
@@ -28,6 +27,8 @@ int main(int argc, char* argv[])
               << GetWorkingDirectory() 
               << std::endl;
   }
+
+  InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "sharanga");
 
   Font custom_font = LoadFontEx(font_path, FONT_SIZE + 1, 0, 0);
   SetTextureFilter(custom_font.texture, TEXTURE_FILTER_BILINEAR);
